@@ -8,6 +8,8 @@ private struct ChatMessage: Identifiable {
 
 struct LocalAIChatView: View {
     let listing: PhoneListing
+    let sellerName: String
+    let onBack: () -> Void
 
     @State private var draft = ""
     @State private var messages: [ChatMessage] = [
@@ -25,7 +27,19 @@ struct LocalAIChatView: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 5) {
-                Text("Чат с продавцом").font(.title2.bold())
+                HStack(spacing: 10) {
+                    Button(action: onBack) {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundColor(.blue)
+                            .frame(width: 32, height: 32)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(sellerName).font(.title3.bold())
+                        Text("Чат по объявлению").font(.caption).foregroundColor(.secondary)
+                    }
+                    Spacer()
+                }
                 Text("\(listing.model) · \(listing.storage) · \(listing.askingPrice.formatted()) ₽")
                     .font(.caption).foregroundColor(.secondary)
                 Text(scriptedModeNotice)
