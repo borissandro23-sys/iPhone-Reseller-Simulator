@@ -39,6 +39,7 @@ struct ContentView: View {
     @State private var notice = "Здесь появятся ответы продавцов."
     @State private var showInventory = false
     @State private var selectedChat: SellerProfile?
+    @State private var selectedListing: PhoneListing?
     @State private var myListings: [PhoneListing] = []
     @State private var draftModel = ""
     @State private var draftStorage = "128 GB"
@@ -82,6 +83,7 @@ struct ContentView: View {
         }
         .background(Color(red: 0.96, green: 0.97, blue: 0.98))
         .sheet(isPresented: $showInventory) { inventoryView }
+        .sheet(item: $selectedListing) { item in listingDetailView(item) }
         .preferredColorScheme(.light)
     }
 
@@ -267,7 +269,98 @@ struct ContentView: View {
         .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.black.opacity(0.045), lineWidth: 1))
+        .contentShape(RoundedRectangle(cornerRadius: 16))
+        .onTapGesture { selectedListing = item }
         .padding(.horizontal, 16)
+    }
+
+    private func listingDetailView(_ item: PhoneListing) -> some View {
+        NavigationView {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 18)
+                            .fill(LinearGradient(
+                                colors: [Color(red: 0.93, green: 0.96, blue: 0.98), Color(red: 0.84, green: 0.90, blue: 0.95)],
+                                startPoint: .topLeading, endPoint: .bottomTrailing
+                            ))
+                        VStack(spacing: 10) {
+                            Image(systemName: "iphone")
+                                .resizable().scaledToFit().frame(height: 190)
+                                .foregroundColor(Color(red: 0.25, green: 0.30, blue: 0.36))
+                            Text(item.model).font(.headline).foregroundColor(.secondary)
+                        }.padding(24)
+                    }
+                    .frame(height: 270)
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(item.askingPrice.formatted() + " ₽")
+                            .font(.system(size: 29, weight: .bold))
+                        Text("\(item.model), \(item.storage)")
+                            .font(.title3.weight(.semibold))
+                        Text("Частное объявление · сегодня")
+                            .font(.caption).foregroundColor(.secondary)
+                    }
+
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Характеристики").font(.title3.bold())
+                        detailRow("Модель", item.model)
+                        detailRow("Память", item.storage)
+                        detailRow("Состояние", item.condition)
+                        detailRow("Ёмкость аккумулятора", "\(item.battery)%")
+                        detailRow("Продавец", "Частное лицо")
+                    }
+                    .padding(15)
+                    .background(Color.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Описание").font(.title3.bold())
+                        Text(item.details).font(.body).foregroundColor(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(15)
+                    .background(Color.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+
+                    Button {
+                        let index = PhoneListing.market.firstIndex(where: { $0.id == item.id }) ?? 0
+                        selectedListing = nil
+                        selectedChat = SellerProfile(
+                            id: "detail-\(index)", name: "Продавец",
+                            subtitle: "Продавец · \(item.model)", preview: "Начни переписку",
+                            time: "Сейчас", listingIndex: index, initials: "П", colorIndex: 0
+                        )
+                        tab = .chats
+                    } label: {
+                        Label("Написать продавцу", systemImage: "bubble.left")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity).padding(15)
+                            .foregroundColor(.white).background(accent)
+                            .clipShape(RoundedRectangle(cornerRadius: 13))
+                    }
+                }
+                .padding(16)
+            }
+            .background(Color(red: 0.96, green: 0.97, blue: 0.98))
+            .navigationTitle("Объявление")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Готово") { selectedListing = nil }
+                }
+            }
+        }
+    }
+
+    private func detailRow(_ title: String, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title).foregroundColor(.secondary)
+            Spacer(minLength: 12)
+            Text(value).fontWeight(.medium).multilineTextAlignment(.trailing)
+        }
+        .font(.subheadline)
+        .padding(.vertical, 3)
     }
 
     private var savedView: some View {
