@@ -1,5 +1,16 @@
 import SwiftUI
 
+private struct SellerProfile: Identifiable {
+    let id: String
+    let name: String
+    let subtitle: String
+    let preview: String
+    let time: String
+    let listingIndex: Int
+    let initials: String
+    let colorIndex: Int
+}
+
 private enum MarketTab: String, CaseIterable {
     case home = "Главная", saved = "Избранное", sell = "Продать", chats = "Сообщения", profile = "Профиль"
 
@@ -27,6 +38,7 @@ struct ContentView: View {
     @State private var tab: MarketTab = .home
     @State private var notice = "Здесь появятся ответы продавцов."
     @State private var showInventory = false
+    @State private var selectedChat: SellerProfile?
 
     private let categories = ["Все", "iPhone", "Смартфоны"]
     private let accent = Color(red: 0.02, green: 0.57, blue: 0.91)
@@ -48,7 +60,14 @@ struct ContentView: View {
                 case .home: homeView
                 case .saved: savedView
                 case .sell: sellView
-                case .chats: LocalAIChatView(listing: listing)
+                case .chats:
+                    if let seller = selectedChat {
+                        LocalAIChatView(listing: PhoneListing.market[seller.listingIndex], sellerName: seller.name) {
+                            selectedChat = nil
+                        }
+                    } else {
+                        messagesView
+                    }
                 case .profile: profileView
                 }
             }
@@ -249,6 +268,71 @@ struct ContentView: View {
                 else { ForEach(items) { listingCard($0) } }
             }.padding(.vertical, 14)
         }
+    }
+
+
+    private var messagesView: some View {
+        let sellers = [
+            SellerProfile(id: "max", name: "Максим", subtitle: "Продавец · iPhone 11", preview: "Да, объявление актуально.", time: "21:48", listingIndex: 16, initials: "М", colorIndex: 0),
+            SellerProfile(id: "anna", name: "Анна", subtitle: "Продавец · iPhone XR", preview: "Могу отправить фото аккумулятора.", time: "Вчера", listingIndex: 13, initials: "А", colorIndex: 1),
+            SellerProfile(id: "igor", name: "Игорь", subtitle: "Продавец · iPhone 6s", preview: "За 3 700 ₽ договоримся.", time: "Вчера", listingIndex: 8, initials: "И", colorIndex: 2),
+            SellerProfile(id: "dmitry", name: "Дмитрий", subtitle: "Покупатель · iPhone 8", preview: "Телефон ещё в продаже?", time: "Пн", listingIndex: 10, initials: "Д", colorIndex: 3),
+            SellerProfile(id: "elena", name: "Елена", subtitle: "Продавец · iPhone 12", preview: "Спасибо, подумаю над предложением.", time: "Вс", listingIndex: 19, initials: "Е", colorIndex: 4)
+        ]
+
+        return VStack(spacing: 0) {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Сообщения").font(.title2.bold())
+                    Text("Переписки с продавцами и покупателями")
+                        .font(.caption).foregroundColor(.secondary)
+                }
+                Spacer()
+                Image(systemName: "square.and.pencil")
+                    .font(.title3).foregroundColor(accent)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 14)
+
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(sellers) { seller in
+                        Button {
+                            selectedChat = seller
+                        } label: {
+                            HStack(spacing: 12) {
+                                ZStack {
+                                    Circle()
+                                        .fill([Color.blue, Color.pink, Color.orange, Color.green, Color.purple][seller.colorIndex].opacity(0.14))
+                                    Text(seller.initials)
+                                        .font(.system(size: 21, weight: .semibold))
+                                        .foregroundColor([Color.blue, Color.pink, Color.orange, Color.green, Color.purple][seller.colorIndex])
+                                }
+                                .frame(width: 52, height: 52)
+
+                                VStack(alignment: .leading, spacing: 5) {
+                                    HStack {
+                                        Text(seller.name).font(.system(size: 16, weight: .semibold))
+                                            .foregroundColor(.primary)
+                                        Spacer()
+                                        Text(seller.time).font(.caption2).foregroundColor(.secondary)
+                                    }
+                                    Text(seller.subtitle).font(.caption).foregroundColor(accent)
+                                    Text(seller.preview).font(.subheadline).foregroundColor(.secondary).lineLimit(1)
+                                }
+                                Image(systemName: "chevron.right")
+                                    .font(.caption.weight(.semibold)).foregroundColor(.tertiary)
+                            }
+                            .padding(.horizontal, 16).padding(.vertical, 12)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        Divider().padding(.leading, 80)
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .background(Color.white)
     }
 
     private var sellView: some View {
