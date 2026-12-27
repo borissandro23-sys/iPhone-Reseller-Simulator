@@ -173,11 +173,7 @@ struct ContentView: View {
     }
 
     private var chatsView: some View {
-        VStack(spacing: 12) {
-            Text("Сообщения").font(.title2.bold())
-            emptyState("Пока нет сообщений", "Переписка с продавцами появится здесь.")
-            Spacer()
-        }.padding()
+        LocalAIChatView(listing: listing)
     }
 
     private var profileView: some View {
