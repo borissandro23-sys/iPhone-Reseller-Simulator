@@ -39,6 +39,13 @@ struct ContentView: View {
     @State private var notice = "Здесь появятся ответы продавцов."
     @State private var showInventory = false
     @State private var selectedChat: SellerProfile?
+    @State private var myListings: [PhoneListing] = []
+    @State private var draftModel = ""
+    @State private var draftStorage = "128 GB"
+    @State private var draftCondition = "Хорошее"
+    @State private var draftPrice = ""
+    @State private var draftDetails = ""
+    @State private var sellNotice = ""
 
     private let categories = ["Все", "iPhone", "Смартфоны"]
     private let accent = Color(red: 0.02, green: 0.57, blue: 0.91)
@@ -239,11 +246,15 @@ struct ContentView: View {
                     }
                     Spacer()
                     Button {
-                        listingIndex = PhoneListing.market.firstIndex(where: { $0.id == item.id }) ?? 0
-                        offer = String(Int(Double(item.askingPrice) * 0.9))
-                        tab = .sell
+                        let index = PhoneListing.market.firstIndex(where: { $0.id == item.id }) ?? 0
+                        selectedChat = SellerProfile(
+                            id: "listing-\(index)", name: "Продавец",
+                            subtitle: "Продавец · \(item.model)", preview: "Начни переписку",
+                            time: "Сейчас", listingIndex: index, initials: "П", colorIndex: 0
+                        )
+                        tab = .chats
                     } label: {
-                        Text("Предложить цену")
+                        Text("Написать продавцу")
                             .font(.caption.weight(.bold))
                             .foregroundColor(accent)
                             .padding(.horizontal, 13).padding(.vertical, 9)
@@ -338,40 +349,81 @@ struct ContentView: View {
     private var sellView: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                pageHeader("Предложение продавцу", subtitle: "Попробуй договориться о цене")
+                pageHeader("Продать iPhone", subtitle: "Создай собственное объявление")
                 VStack(alignment: .leading, spacing: 13) {
-                    HStack(spacing: 12) {
-                        Image(systemName: "iphone")
-                            .font(.system(size: 40))
-                            .frame(width: 76, height: 88)
-                            .background(Color(.secondarySystemBackground))
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                        VStack(alignment: .leading, spacing: 5) {
-                            Text("\(listing.model) · \(listing.storage)").font(.headline)
-                            Text(listing.condition).font(.caption).foregroundColor(.secondary)
-                            Text("Цена: \(listing.askingPrice.formatted()) ₽").font(.subheadline.bold())
-                        }
-                    }
-                    Divider()
-                    Text("Твоя цена").font(.headline)
-                    TextField("Сумма в рублях", text: $offer)
+                    Text("Модель iPhone").font(.subheadline.weight(.semibold))
+                    TextField("Например, iPhone 12", text: $draftModel)
+                        .padding(12).background(Color(.secondarySystemBackground))
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                    Text("Объём памяти").font(.subheadline.weight(.semibold))
+                    Picker("Память", selection: $draftStorage) {
+                        ForEach(["16 GB", "32 GB", "64 GB", "128 GB", "256 GB", "512 GB", "1 TB"], id: \.self) { Text($0) }
+                    }.pickerStyle(.menu)
+
+                    Text("Состояние").font(.subheadline.weight(.semibold))
+                    Picker("Состояние", selection: $draftCondition) {
+                        ForEach(["Как новое", "Отличное", "Хорошее", "Удовлетворительное"], id: \.self) { Text($0) }
+                    }.pickerStyle(.menu)
+
+                    Text("Цена").font(.subheadline.weight(.semibold))
+                    TextField("Сколько хочешь получить, ₽", text: $draftPrice)
                         .keyboardType(.numberPad).padding(12)
                         .background(Color(.secondarySystemBackground))
                         .clipShape(RoundedRectangle(cornerRadius: 10))
-                    Button("Отправить предложение") { makeOffer() }
-                        .font(.system(size: 16, weight: .bold))
-                        .frame(maxWidth: .infinity).padding(14)
-                        .background(accent).foregroundColor(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                    Button("Купить за \(listing.askingPrice.formatted()) ₽") { buy(listing.askingPrice) }
-                        .frame(maxWidth: .infinity).padding(10).foregroundColor(accent)
+
+                    Text("Описание").font(.subheadline.weight(.semibold))
+                    TextEditor(text: $draftDetails)
+                        .frame(minHeight: 90)
+                        .padding(6)
+                        .background(Color(.secondarySystemBackground))
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                    Button {
+                        guard !draftModel.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                              let price = Int(draftPrice), price > 0 else {
+                            sellNotice = "Укажи модель iPhone и корректную цену."
+                            return
+                        }
+                        myListings.append(PhoneListing(
+                            model: draftModel, storage: draftStorage, battery: 100,
+                            condition: draftCondition, askingPrice: price,
+                            details: draftDetails.isEmpty ? "Описание не добавлено." : draftDetails
+                        ))
+                        sellNotice = "Объявление опубликовано в твоём профиле."
+                        draftModel = ""
+                        draftPrice = ""
+                        draftDetails = ""
+                    } label: {
+                        Text("Опубликовать объявление")
+                            .font(.system(size: 16, weight: .bold))
+                            .frame(maxWidth: .infinity).padding(14)
+                            .background(accent).foregroundColor(.white)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                    if !sellNotice.isEmpty {
+                        Text(sellNotice).font(.footnote).foregroundColor(.secondary)
+                    }
                 }
                 .padding(16).background(Color.white).clipShape(RoundedRectangle(cornerRadius: 16))
-                Text(notice).font(.subheadline).foregroundColor(.secondary).padding(.horizontal, 4)
-                Button("Следующее объявление") { nextListing() }
-                    .frame(maxWidth: .infinity).padding(13)
-                    .background(Color.white).foregroundColor(accent)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+
+                if !myListings.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Мои объявления").font(.headline)
+                        ForEach(myListings) { item in
+                            HStack {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("\(item.model) · \(item.storage)").font(.subheadline.weight(.semibold))
+                                    Text(item.condition).font(.caption).foregroundColor(.secondary)
+                                }
+                                Spacer()
+                                Text("\(item.askingPrice.formatted()) ₽").font(.subheadline.bold())
+                            }
+                            .padding(12).background(Color.white)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                        }
+                    }
+                }
             }.padding(16)
         }
     }
@@ -403,16 +455,30 @@ struct ContentView: View {
             ForEach(MarketTab.allCases, id: \.self) { item in
                 Button { tab = item } label: {
                     VStack(spacing: 4) {
-                        Image(systemName: item.icon).font(.system(size: 19))
-                        Text(item.rawValue).font(.system(size: 10, weight: .medium))
+                        Image(systemName: item.icon)
+                            .font(.system(size: 18, weight: tab == item ? .semibold : .regular))
+                        Text(item.rawValue).font(.system(size: 10, weight: tab == item ? .semibold : .medium))
                     }
                     .foregroundColor(tab == item ? accent : .secondary)
-                    .frame(maxWidth: .infinity).padding(.vertical, 9)
+                    .frame(maxWidth: .infinity).frame(height: 48)
+                    .contentShape(Rectangle())
+                    .background {
+                        if tab == item {
+                            Capsule().fill(Color.white.opacity(0.72))
+                                .padding(.horizontal, 3).padding(.vertical, 2)
+                        }
+                    }
                 }
+                .buttonStyle(.plain)
             }
         }
-        .background(Color.white)
-        .overlay(alignment: .top) { Rectangle().fill(Color.black.opacity(0.08)).frame(height: 0.5) }
+        .padding(5)
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay(Capsule().stroke(Color.white.opacity(0.72), lineWidth: 1))
+        .shadow(color: Color.black.opacity(0.12), radius: 16, x: 0, y: 5)
+        .padding(.horizontal, 12)
+        .padding(.top, 7)
+        .padding(.bottom, 6)
     }
 
     private var inventoryView: some View {
