@@ -13,9 +13,13 @@ struct LocalAIChatView: View {
     @State private var messages: [ChatMessage] = [
         ChatMessage(text: "Здравствуйте! Интересует телефон?", isUser: false)
     ]
+    @StateObject private var modelManager = LocalModelDownloadManager()
 
     private var scriptedModeNotice: String {
-        "Демо-режим: пока используются встроенные ответы. Локальная GGUF-модель ещё не подключена."
+        if modelManager.isDownloaded {
+            return "Модель сохранена на устройстве. Для генерации ответов ещё требуется подключить llama.cpp."
+        }
+        return "Пока используются встроенные ответы. Скачай модель, чтобы подготовить её для офлайн-чата."
     }
 
     var body: some View {
@@ -27,6 +31,62 @@ struct LocalAIChatView: View {
                 Text(scriptedModeNotice)
                     .font(.caption2).foregroundColor(.orange)
                     .padding(.top, 3)
+
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Локальная ИИ-модель").font(.subheadline.bold())
+                            Text("SmolLM2 360M · GGUF · около 271 МБ")
+                                .font(.caption2).foregroundColor(.secondary)
+                        }
+                        Spacer()
+                        if modelManager.isDownloaded {
+                            Image(systemName: "checkmark.circle.fill")
+                                .foregroundColor(.green).font(.title3)
+                        }
+                    }
+
+                    if modelManager.isDownloading {
+                        ProgressView(value: modelManager.progress)
+                        HStack {
+                            Text("Загрузка модели")
+                            Spacer()
+                            Text("\(Int(modelManager.progress * 100))%")
+                                .monospacedDigit()
+                        }.font(.caption).foregroundColor(.secondary)
+                    }
+
+                    Button {
+                        if modelManager.isDownloading {
+                            modelManager.cancelDownload()
+                        } else {
+                            modelManager.startDownload()
+                        }
+                    } label: {
+                        Label(
+                            modelManager.isDownloaded ? "Модель загружена" :
+                                (modelManager.isDownloading ? "Отменить загрузку" : "Скачать модель · 271 МБ"),
+                            systemImage: modelManager.isDownloaded ? "checkmark" :
+                                (modelManager.isDownloading ? "xmark" : "arrow.down.circle")
+                        )
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(modelManager.isDownloaded ? Color.green.opacity(0.12) : Color.blue.opacity(0.10))
+                        .foregroundColor(modelManager.isDownloaded ? .green : .blue)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                    }
+                    .disabled(modelManager.isDownloaded)
+
+                    if let error = modelManager.errorMessage {
+                        Text("Ошибка загрузки: \(error)")
+                            .font(.caption2).foregroundColor(.red)
+                    }
+                }
+                .padding(11)
+                .background(Color(.secondarySystemBackground))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .padding(.top, 7)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
