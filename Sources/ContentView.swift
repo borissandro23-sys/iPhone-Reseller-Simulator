@@ -320,7 +320,7 @@ struct ContentView: View {
                                     Text(seller.preview).font(.subheadline).foregroundColor(.secondary).lineLimit(1)
                                 }
                                 Image(systemName: "chevron.right")
-                                    .font(.caption.weight(.semibold)).foregroundColor(.tertiary)
+                                    .font(.caption.weight(.semibold)).foregroundColor(.secondary)
                             }
                             .padding(.horizontal, 16).padding(.vertical, 12)
                             .contentShape(Rectangle())
