@@ -1,0 +1,21 @@
+name: iPhoneResellerSimulator
+options:
+  bundleIdPrefix: sys.borissandro23
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  iPhoneResellerSimulator:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: sys.borissandro23.iphoneresellersimulator
+        PRODUCT_NAME: iPhone Reseller Simulator
+        SWIFT_VERSION: 5.0
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_KEY_CFBundleDisplayName: iPhone Reseller
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.games
+        GENERATE_INFOPLIST_FILE: YES
+        IPHONEOS_DEPLOYMENT_TARGET: "15.0"
