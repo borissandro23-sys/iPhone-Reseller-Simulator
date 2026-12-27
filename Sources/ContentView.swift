@@ -160,7 +160,7 @@ struct ContentView: View {
                         .padding(12).background(Color(.secondarySystemBackground))
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                     Button("Отправить предложение") { makeOffer() }
-                        .fontWeight(.bold).frame(maxWidth: .infinity).padding(14)
+                        .font(.system(size: 17, weight: .bold)).frame(maxWidth: .infinity).padding(14)
                         .background(Color.blue).foregroundColor(.white)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                     Button("Купить за \(listing.askingPrice.formatted()) ₽") { buy(listing.askingPrice) }
