@@ -40,6 +40,7 @@ struct ContentView: View {
     @State private var showInventory = false
     @State private var selectedChat: SellerProfile?
     @State private var selectedListing: PhoneListing?
+    @State private var selectedCallListing: PhoneListing?
     @State private var myListings: [PhoneListing] = []
     @State private var draftModel = ""
     @State private var draftStorage = "128 GB"
@@ -84,6 +85,7 @@ struct ContentView: View {
         .background(Color(red: 0.96, green: 0.97, blue: 0.98))
         .sheet(isPresented: $showInventory) { inventoryView }
         .sheet(item: $selectedListing) { item in listingDetailView(item) }
+        .sheet(item: $selectedCallListing) { item in SellerCallView(listing: item, sellerName: "Продавец") }
         .preferredColorScheme(.light)
     }
 
@@ -337,6 +339,20 @@ struct ContentView: View {
                             .font(.headline)
                             .frame(maxWidth: .infinity).padding(15)
                             .foregroundColor(.white).background(accent)
+                            .clipShape(RoundedRectangle(cornerRadius: 13))
+                    }
+
+                    Button {
+                        selectedListing = nil
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                            selectedCallListing = item
+                        }
+                    } label: {
+                        Label("Позвонить", systemImage: "phone.fill")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity).padding(15)
+                            .foregroundColor(accent)
+                            .background(accent.opacity(0.10))
                             .clipShape(RoundedRectangle(cornerRadius: 13))
                     }
                 }
