@@ -52,8 +52,7 @@ struct LocalAIChatView: View {
             }
 
             HStack(spacing: 8) {
-                TextField("Написать продавцу…", text: $draft, axis: .vertical)
-                    .lineLimit(1...4)
+                TextField("Написать продавцу…", text: $draft)
                     .padding(10)
                     .background(Color(.secondarySystemBackground))
                     .clipShape(RoundedRectangle(cornerRadius: 18))
