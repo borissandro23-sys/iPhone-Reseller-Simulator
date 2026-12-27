@@ -33,16 +33,14 @@ struct ContentView: View {
     private var listing: PhoneListing { PhoneListing.market[listingIndex % PhoneListing.market.count] }
 
     private var results: [PhoneListing] {
-        PhoneListing.market.filter {
+        let filtered = PhoneListing.market.filter {
             (search.isEmpty || $0.model.localizedCaseInsensitiveContains(search) || $0.details.localizedCaseInsensitiveContains(search))
             && (category == "Все" || category == "iPhone" || category == "Смартфоны")
-        }.sorted {
-            if sortOrder == "cheap" { return $0.askingPrice < $1.askingPrice }
-            if sortOrder == "expensive" { return $0.askingPrice > $1.askingPrice }
-            return false
         }
+        if sortOrder == "cheap" { return filtered.sorted { $0.askingPrice < $1.askingPrice } }
+        if sortOrder == "expensive" { return filtered.sorted { $0.askingPrice > $1.askingPrice } }
+        return filtered
     }
-
     var body: some View {
         VStack(spacing: 0) {
             Group {
