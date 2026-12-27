@@ -23,11 +23,12 @@ struct ContentView: View {
     @State private var favorites: Set<UUID> = []
     @State private var search = ""
     @State private var category = "Все"
+    @State private var sortOrder = "new"
     @State private var tab: MarketTab = .home
     @State private var notice = "Здесь появятся ответы продавцов."
     @State private var showInventory = false
 
-    private let categories = ["Все", "iPhone", "Смартфоны", "Аксессуары"]
+    private let categories = ["Все", "iPhone", "Смартфоны"]
     private let accent = Color(red: 0.02, green: 0.57, blue: 0.91)
     private var listing: PhoneListing { PhoneListing.market[listingIndex % PhoneListing.market.count] }
 
@@ -35,6 +36,10 @@ struct ContentView: View {
         PhoneListing.market.filter {
             (search.isEmpty || $0.model.localizedCaseInsensitiveContains(search) || $0.details.localizedCaseInsensitiveContains(search))
             && (category == "Все" || category == "iPhone" || category == "Смартфоны")
+        }.sorted {
+            if sortOrder == "cheap" { return $0.askingPrice < $1.askingPrice }
+            if sortOrder == "expensive" { return $0.askingPrice > $1.askingPrice }
+            return false
         }
     }
 
@@ -70,10 +75,6 @@ struct ContentView: View {
                             Image(systemName: "xmark.circle.fill").foregroundColor(.secondary)
                         }
                     }
-                    Rectangle().fill(Color.gray.opacity(0.25)).frame(width: 1, height: 24)
-                    Button { } label: {
-                        Image(systemName: "slider.horizontal.3").foregroundColor(accent)
-                    }
                 }
                 .padding(.horizontal, 14).frame(height: 50)
                 .background(Color.white).clipShape(RoundedRectangle(cornerRadius: 13))
@@ -89,13 +90,13 @@ struct ContentView: View {
                     }
                     Spacer()
                     Menu {
-                        Button("Сначала новые") { }
-                        Button("Сначала дешевле") { }
-                        Button("Сначала дороже") { }
+                        Button("По умолчанию") { sortOrder = "new" }
+                        Button("Сначала дешевле") { sortOrder = "cheap" }
+                        Button("Сначала дороже") { sortOrder = "expensive" }
                     } label: {
                         HStack(spacing: 5) {
                             Image(systemName: "arrow.up.arrow.down")
-                            Text("Сначала новые")
+                            Text(sortOrder == "cheap" ? "Сначала дешевле" : sortOrder == "expensive" ? "Сначала дороже" : "По умолчанию")
                         }.font(.caption.weight(.medium)).foregroundColor(accent)
                     }
                 }.padding(.horizontal, 16)
@@ -129,7 +130,7 @@ struct ContentView: View {
                 Button { } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "mappin.and.ellipse")
-                        Text("Выбрать город")
+                        Text("Город не выбран")
                         Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold))
                     }.font(.caption).foregroundColor(.secondary)
                 }
